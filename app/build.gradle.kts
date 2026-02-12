@@ -57,7 +57,8 @@ dependencies {
     //Network Call
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
 
-    //Acction to location address
+    //location to address
+    implementation("com.google.android.gms:play-services-maps:20.0.0")
 
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.1")

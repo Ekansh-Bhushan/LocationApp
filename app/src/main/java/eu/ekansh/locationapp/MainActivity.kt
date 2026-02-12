@@ -58,6 +58,10 @@ fun LocationDisplay(
 
     val location = viewModel.location.value
 
+    val address = location?.let{
+        locationUtils.reverseGeoCodeLocation(location)
+    }
+
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
@@ -94,7 +98,7 @@ fun LocationDisplay(
         verticalArrangement = Arrangement.Center
     ) {
         if(location != null){
-            Text(text = "Address = ${location.latitude}   ${location.longitude}")
+            Text(text = "Address = ${location.latitude}   ${location.longitude} \n $address")
         } else {
             Text(text = "Location is Not available")
         }
@@ -114,5 +118,7 @@ fun LocationDisplay(
         }) {
             Text(text = "Get Location")
         }
+        
+
     }
 }
