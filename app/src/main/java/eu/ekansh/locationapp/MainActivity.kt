@@ -20,19 +20,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import eu.ekansh.locationapp.ui.theme.LocationAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
+            val viewModel : LocationViewModel = viewModel()
             LocationAppTheme {
                 // A surface container using the 'background' color from the theme
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    MyApp()
+                    MyApp(viewModel)
                 }
             }
         }
@@ -40,25 +42,30 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun MyApp(){
+fun MyApp(viewModel: LocationViewModel){
     val context = LocalContext.current
     val locationUtils = LocationUtils(context)
 
-    LocationDisplay(locationUtils = locationUtils, context = context)
+    LocationDisplay(viewModel= viewModel,locationUtils = locationUtils, context = context)
 }
 
 @Composable
 fun LocationDisplay(
+    viewModel: LocationViewModel,
     locationUtils: LocationUtils,
     context: Context
 ){
 
+    val location = viewModel.location.value
+
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
-            if(permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true &&
+            if(permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true) {
                 // i have access to the permsiion
+
+                locationUtils.requestLocationUpdates(viewModel = viewModel)
             } else {
                 //ask for permission
 
@@ -86,11 +93,17 @@ fun LocationDisplay(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(text = "Location is Not available")
+        if(location != null){
+            Text(text = "Address = ${location.latitude}   ${location.longitude}")
+        } else {
+            Text(text = "Location is Not available")
+        }
 
         Button(onClick = {
             if(locationUtils.hasLocationPermission(context)){
                 // Permission already granted update the location
+                locationUtils.requestLocationUpdates(viewModel)
+
             } else {
                 // Request for the permission
                 requestPermissionLauncher.launch(arrayOf(
